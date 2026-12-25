@@ -382,7 +382,7 @@ let allPoints  = RAW.map(d=>({...d}));
 let filtPts    = [...allPoints];
 let whoData    = {};
 let projection, pathGen, zoomBeh, svgEl, gMap, gHex;
-let curT       = d3.zoomIdentity; // current zoom transform
+let curT       = null; // initialized when the map starts
 
 // ── HELPERS ────────────────────────────────────────────────────────────────
 function sevColor(s){
@@ -483,6 +483,7 @@ function populateRegions(country){
 
 // ── MAP INIT ───────────────────────────────────────────────────────────────
 function initMap(){
+  curT=d3.zoomIdentity;
   svgEl=d3.select("#map-svg");
   const W=svgEl.node().clientWidth||window.innerWidth;
   const H=svgEl.node().clientHeight||(window.innerHeight-90);
@@ -748,8 +749,6 @@ function detectLocalHelp(){
 }
 
 function wireEvents(){
-  const helpBtn = document.getElementById("btn-detect-help");
-  if(helpBtn) helpBtn.addEventListener("click",detectLocalHelp);
   document.getElementById("sel-country").addEventListener("change",e=>{
     appState.country=e.target.value;appState.region="";
     updateSupportPanel(appState.country);
@@ -808,6 +807,16 @@ function wireEvents(){
 
 // ── BOOT ───────────────────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("btn-detect-help").addEventListener("click",detectLocalHelp);
+  if (!window.d3) {
+    hideLoader();
+    for (const id of ["topbar", "map-area", "statsbar"]) {
+      document.getElementById(id).style.display = "none";
+    }
+    document.getElementById("local-help-results").textContent =
+      "The map could not load. You can still use Find help near me.";
+    return;
+  }
   initDropdowns();
   wireEvents();
   updateSupportPanel("");
